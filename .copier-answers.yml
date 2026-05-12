@@ -1,0 +1,16 @@
+# Changes here will be overwritten by Copier
+_commit: v0.3.2
+_src_path: gh:alan-turing-institute/python-project-template
+coc: their_coc
+email: goodmj112@gmail.com
+full_name: kmj
+license: MIT
+min_python_version: '3.10'
+org: 'kmj
+
+    '
+project_name: News
+project_short_description: package for news collecting
+python_name: news
+typing: loose
+url: https://github.com/goodmj112-spec
