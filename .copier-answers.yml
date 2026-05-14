@@ -6,9 +6,7 @@ email: goodmj112@gmail.com
 full_name: kmj
 license: MIT
 min_python_version: '3.10'
-org: 'kmj
-
-    '
+org: 'kmj'
 project_name: News
 project_short_description: package for news collecting
 python_name: news
