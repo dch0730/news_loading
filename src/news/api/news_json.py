@@ -1,4 +1,4 @@
-from api.load_response import load_response 
+from .load_response import load_response 
 
 
 
