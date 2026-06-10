@@ -1,8 +1,5 @@
 import os
-import pytz
 import pandas as pd
-import gspread
-from gspread.utils import rowcol_to_a1
 from datetime import datetime, date
 from dotenv import load_dotenv
 import logging
@@ -21,20 +18,34 @@ Api_key = os.environ.get('Api_key')
 
 async def main():
     try:
-        
-        news=news_json(BASE+"top-headlines",{'apiKey':Api_key,'country':'us'})
-        
-        translator=Translator()
-        df_news=pd.DataFrame(news)
-        save_data_to_xlsx(df_news,"./금일의 뉴스.xlsx")
-        for new in news:
-            
-            print(f"제목: {new['title']}")
-            print(f"출처: {new['source']['name']}")
-            translated = await translator.translate(new['description'], dest="ko",src="en")
-            print(f"요약: {translated.text}")
-            print()
+        backup_dir = os.path.join('.', 'Backups')
+        os.makedirs(backup_dir, exist_ok=True)
 
+        try:
+            news = pd.read_excel(os.path.join(backup_dir, f'금일의 뉴스_{datetime.today().strftime("%Y-%m-%d")}.xlsx'))
+            df_news = pd.DataFrame(news)
+            print(f'{datetime.today().strftime("%m월%d일")} 자 뉴스를 열람 합니다.')    
+
+                
+        except Exception as e:
+            print(f'{datetime.today().strftime("%m월%d일")} 자 뉴스를 로딩 합니다.')
+            news=news_json(BASE+"top-headlines",{'apiKey':Api_key,'country':'us'})
+            df_news=pd.DataFrame(news)
+            name = []
+            for source in df_news['source']:
+                name.append(source['name'])
+            df_news['source'] = name
+            save_data_to_xlsx(df_news,os.path.join(backup_dir, f'금일의 뉴스_{datetime.today().strftime("%Y-%m-%d")}.xlsx'))
+
+        translator=Translator()
+        for index, news in df_news.iterrows():
+            print(f"{index}. {news['title']}")
+            print(f"출처: {news['source']}{f' - {news['author']}' if pd.notna(news['author']) else ''}")
+            # 비동기 함수(async def) 내부에서 실행되어야 함
+            translated = await translator.translate(news['description'], dest="ko", src="en")
+            print(f"요약: {translated.text}")
+            print(f"***\n{news['content']}\n***")
+        
     except Exception as e:
         logging.error(f"\n 프로그램 실행 중 오류 발생: {e}")
         # 에러 났을 때 에러 메시지를 읽을 수 있도록 창 닫힘 방지
